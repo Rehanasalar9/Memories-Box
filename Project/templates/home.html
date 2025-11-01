@@ -1,0 +1,108 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">Welcome to Your Memory Journal</h1>
+        <p class="hero-subtitle">Capture, preserve, and relive your most precious moments</p>
+        
+        {% if not user %}
+            <div class="hero-actions">
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-large">Start Your Journey</a>
+                <a href="{{ url_for('login') }}" class="btn btn-secondary btn-large">Sign In</a>
+            </div>
+        {% else %}
+            <div class="hero-welcome">
+                <h2>Welcome back, {{ user.display_name }}! 👋</h2>
+                <p>Ready to create new memories or revisit old ones?</p>
+                <div class="hero-actions">
+                    <a href="{{ url_for('new_memory') }}" class="btn btn-primary btn-large">Add New Memory</a>
+                    <a href="{{ url_for('memories') }}" class="btn btn-secondary btn-large">View All Memories</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features">
+    <div class="container">
+        <h2 class="section-title">Why Memory Journal?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📸</div>
+                <h3>Capture Moments</h3>
+                <p>Store your photos and memories with rich descriptions and dates</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎬</div>
+                <h3>Slideshow Mode</h3>
+                <p>Relive your memories in a beautiful animated slideshow</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Private & Secure</h3>
+                <p>Your memories are yours alone, stored securely and privately</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Memories -->
+{% if user and memories %}
+<section class="recent-memories">
+    <div class="container">
+        <h2 class="section-title">Your Recent Memories</h2>
+        <div class="memories-grid">
+            {% for memory in memories %}
+                <div class="memory-card">
+                    {% if memory.image_path %}
+                        <div class="memory-image">
+                            <img src="{{ url_for('static', filename='images/' + memory.image_path) }}" 
+                                 alt="{{ memory.title }}" loading="lazy">
+                        </div>
+                    {% endif %}
+                    <div class="memory-content">
+                        <h3 class="memory-title">{{ memory.title }}</h3>
+                        <p class="memory-date">{{ memory.memory_date }}</p>
+                        <p class="memory-excerpt">{{ memory.description[:100] }}{% if memory.description|length > 100 %}...{% endif %}</p>
+                        <div class="memory-actions">
+                            <a href="{{ url_for('edit_memory', memory_id=memory.id) }}" class="btn btn-small">Edit</a>
+                            <button class="btn btn-small btn-danger" onclick="deleteMemory({{ memory.id }})">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        {% if memories|length >= 6 %}
+            <div class="section-actions">
+                <a href="{{ url_for('memories') }}" class="btn btn-primary">View All Memories</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Demo Section -->
+{% if not user %}
+<section class="demo-section">
+    <div class="container">
+        <h2 class="section-title">Try It Out</h2>
+        <div class="demo-content">
+            <p>Experience Memory Journal with our demo account</p>
+            <div class="demo-credentials">
+                <div class="credential">
+                    <strong>Email:</strong> demo@example.com
+                </div>
+                <div class="credential">
+                    <strong>Password:</strong> DemoPass123
+                </div>
+            </div>
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Try Demo</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

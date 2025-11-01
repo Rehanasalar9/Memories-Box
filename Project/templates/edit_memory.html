@@ -1,0 +1,143 @@
+{% extends "layout.html" %}
+
+{% block title %}Edit Memory - Memory Journal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Edit Memory</h1>
+        <p>Update your memory details</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="form-container">
+        <form method="POST" enctype="multipart/form-data" class="memory-form" id="editForm">
+            <div class="form-group">
+                <label for="title">Memory Title *</label>
+                <input type="text" id="title" name="title" required 
+                       placeholder="Give your memory a meaningful title"
+                       maxlength="100" value="{{ memory.title }}">
+                <span class="form-error" id="titleError"></span>
+            </div>
+            
+            <div class="form-group">
+                <label for="memory_date">Date *</label>
+                <input type="date" id="memory_date" name="memory_date" required 
+                       value="{{ memory.memory_date }}">
+                <span class="form-error" id="dateError"></span>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" name="description" required 
+                          placeholder="Describe your memory in detail..."
+                          rows="6">{{ memory.description }}</textarea>
+                <span class="form-error" id="descriptionError"></span>
+                <small class="form-hint">Share the story, feelings, and details that make this memory special</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="image">Memory Image (Optional)</label>
+                <input type="file" id="image" name="image" accept="image/*">
+                <span class="form-error" id="imageError"></span>
+                <small class="form-hint">Upload a new image to replace the current one. Supported formats: JPG, PNG, GIF, SVG (Max size: 16MB)</small>
+            </div>
+            
+            {% if memory.image_path %}
+                <div class="current-image">
+                    <h4>Current Image:</h4>
+                    <img src="{{ url_for('static', filename='images/' + memory.image_path) }}" 
+                         alt="Current memory image" class="current-image-preview">
+                </div>
+            {% endif %}
+            
+            <div class="image-preview" id="imagePreview" style="display: none;">
+                <img id="previewImage" src="#" alt="Preview">
+                <button type="button" class="btn btn-small" onclick="clearImage()">Remove New Image</button>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Memory</button>
+                <a href="{{ url_for('memories') }}" class="btn btn-secondary">Cancel</a>
+                <a href="{{ url_for('edit_memory', memory_id=memory.id) }}" class="btn btn-outline">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Image preview functionality
+document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('imagePreview');
+    const previewImage = document.getElementById('previewImage');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImage.src = e.target.result;
+            preview.style.display = 'block';
+        }
+        reader.readAsDataURL(file);
+    } else {
+        preview.style.display = 'none';
+    }
+});
+
+function clearImage() {
+    document.getElementById('image').value = '';
+    document.getElementById('imagePreview').style.display = 'none';
+}
+
+// Form validation
+document.getElementById('editForm').addEventListener('submit', function(e) {
+    let isValid = true;
+    
+    // Clear previous errors
+    document.querySelectorAll('.form-error').forEach(error => error.textContent = '');
+    
+    // Validate title
+    const title = document.getElementById('title').value.trim();
+    if (!title) {
+        document.getElementById('titleError').textContent = 'Title is required';
+        isValid = false;
+    } else if (title.length < 3) {
+        document.getElementById('titleError').textContent = 'Title must be at least 3 characters long';
+        isValid = false;
+    }
+    
+    // Validate date
+    const date = document.getElementById('memory_date').value;
+    if (!date) {
+        document.getElementById('dateError').textContent = 'Date is required';
+        isValid = false;
+    }
+    
+    // Validate description
+    const description = document.getElementById('description').value.trim();
+    if (!description) {
+        document.getElementById('descriptionError').textContent = 'Description is required';
+        isValid = false;
+    } else if (description.length < 10) {
+        document.getElementById('descriptionError').textContent = 'Description must be at least 10 characters long';
+        isValid = false;
+    }
+    
+    // Validate image file size
+    const imageInput = document.getElementById('image');
+    if (imageInput.files.length > 0) {
+        const file = imageInput.files[0];
+        const maxSize = 16 * 1024 * 1024; // 16MB
+        if (file.size > maxSize) {
+            document.getElementById('imageError').textContent = 'Image must be less than 16MB';
+            isValid = false;
+        }
+    }
+    
+    if (!isValid) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

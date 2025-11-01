@@ -1,0 +1,90 @@
+{% extends "layout.html" %}
+
+{% block title %}Register - Memory Journal{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Join Memory Journal</h1>
+            <p>Create your account to start preserving memories</p>
+        </div>
+        
+        <form method="POST" class="auth-form" id="registerForm">
+            <div class="form-group">
+                <label for="display_name">Display Name</label>
+                <input type="text" id="display_name" name="display_name" required 
+                       placeholder="What should we call you?"
+                       value="{{ request.form.display_name or '' }}">
+                <span class="form-error" id="nameError"></span>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required 
+                       placeholder="Enter your email"
+                       value="{{ request.form.email or '' }}">
+                <span class="form-error" id="emailError"></span>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required 
+                       placeholder="Create a password (min 6 characters)">
+                <span class="form-error" id="passwordError"></span>
+                <small class="form-hint">Must be at least 6 characters long</small>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('login') }}">Sign in here</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+// Client-side validation
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    let isValid = true;
+    
+    // Clear previous errors
+    document.querySelectorAll('.form-error').forEach(error => error.textContent = '');
+    
+    // Validate display name
+    const displayName = document.getElementById('display_name').value.trim();
+    if (!displayName) {
+        document.getElementById('nameError').textContent = 'Display name is required';
+        isValid = false;
+    } else if (displayName.length < 2) {
+        document.getElementById('nameError').textContent = 'Display name must be at least 2 characters';
+        isValid = false;
+    }
+    
+    // Validate email
+    const email = document.getElementById('email').value.trim();
+    if (!email) {
+        document.getElementById('emailError').textContent = 'Email is required';
+        isValid = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        document.getElementById('emailError').textContent = 'Please enter a valid email';
+        isValid = false;
+    }
+    
+    // Validate password
+    const password = document.getElementById('password').value;
+    if (!password) {
+        document.getElementById('passwordError').textContent = 'Password is required';
+        isValid = false;
+    } else if (password.length < 6) {
+        document.getElementById('passwordError').textContent = 'Password must be at least 6 characters long';
+        isValid = false;
+    }
+    
+    if (!isValid) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

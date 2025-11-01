@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Memory Journal{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <svg class="logo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="#4B6EF6" stroke-width="2"/>
+                    <path d="M12 20h16M20 12v16" stroke="#4B6EF6" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="20" cy="20" r="4" fill="#7B61FF" opacity="0.7"/>
+                </svg>
+                <span>Memory Journal</span>
+            </div>
+            
+            <div class="nav-menu" id="navMenu">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                {% if user %}
+                    <a href="{{ url_for('memories') }}" class="nav-link">My Memories</a>
+                    <a href="{{ url_for('new_memory') }}" class="nav-link">Add Memory</a>
+                    <a href="{{ url_for('slideshow') }}" class="nav-link">Slideshow</a>
+                    <div class="nav-user">
+                        <span>Hi, {{ user.display_name }}!</span>
+                        <a href="{{ url_for('logout') }}" class="nav-link logout">Logout</a>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                    <a href="{{ url_for('register') }}" class="nav-link">Register</a>
+                {% endif %}
+            </div>
+            
+            <div class="nav-toggle" id="navToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Animation Toggle -->
+    <div class="animation-toggle">
+        <label class="toggle-label">
+            <input type="checkbox" id="animationToggle" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-text">Animations</span>
+        </label>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Flash Messages -->
+    <div class="flash-messages" id="flashMessages">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash-message">
+                        {{ message }}
+                        <button class="flash-close" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Welcome Modal -->
+    {% if session.get('just_registered') %}
+        <div class="modal-overlay" id="welcomeModal">
+            <div class="modal-content welcome-modal">
+                <div class="modal-header">
+                    <h2>Welcome to Memory Journal! 🎉</h2>
+                </div>
+                <div class="modal-body">
+                    <p>Hey {{ user.display_name }}! Welcome to your personal Memory Journal.</p>
+                    <p>Start by adding your first memory or explore the demo memories we've created for you.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="closeWelcomeModal()">Get Started!</button>
+                </div>
+            </div>
+        </div>
+        {% set _ = session.pop('just_registered', None) %}
+    {% endif %}
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 Memory Journal. Preserve your precious moments.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+
+{% block title %}My Memories - Memory Journal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>My Memories</h1>
+        <p>All your precious moments in one place</p>
+        <div class="page-actions">
+            <a href="{{ url_for('new_memory') }}" class="btn btn-primary">Add New Memory</a>
+            <a href="{{ url_for('slideshow') }}" class="btn btn-secondary">View Slideshow</a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    {% if memories %}
+        <div class="memories-grid" id="memoriesGrid">
+            {% for memory in memories %}
+                <div class="memory-card" data-memory-id="{{ memory.id }}">
+                    {% if memory.image_path %}
+                        <div class="memory-image">
+                            <img src="{{ url_for('static', filename='images/' + memory.image_path) }}" 
+                                 alt="{{ memory.title }}" loading="lazy">
+                        </div>
+                    {% endif %}
+                    <div class="memory-content">
+                        <h3 class="memory-title">{{ memory.title }}</h3>
+                        <p class="memory-date">{{ memory.memory_date }}</p>
+                        <p class="memory-description">{{ memory.description }}</p>
+                        <div class="memory-meta">
+                            <small>Created: {{ memory.created_at }}</small>
+                        </div>
+                        <div class="memory-actions">
+                            <a href="{{ url_for('edit_memory', memory_id=memory.id) }}" class="btn btn-small">Edit</a>
+                            <button class="btn btn-small btn-danger" onclick="deleteMemory({{ memory.id }})">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📝</div>
+            <h3>No memories yet</h3>
+            <p>Start creating your first memory to see it here</p>
+            <a href="{{ url_for('new_memory') }}" class="btn btn-primary">Add Your First Memory</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

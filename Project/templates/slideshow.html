@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+
+{% block title %}Slideshow - Memory Journal{% endblock %}
+
+{% block content %}
+<div class="slideshow-container">
+    {% if memories %}
+        <div class="slideshow-header">
+            <h1>Memory Slideshow</h1>
+            <p>Journey through your precious moments</p>
+        </div>
+        
+        <div class="slideshow-wrapper">
+            <div class="slideshow-display" id="slideshowDisplay">
+                <div class="slideshow-slide active" data-slide="0">
+                    {% if memories[0].image_path %}
+                        <div class="slide-image">
+                            <img src="{{ url_for('static', filename='images/' + memories[0].image_path) }}" 
+                                 alt="{{ memories[0].title }}">
+                        </div>
+                    {% endif %}
+                    <div class="slide-content">
+                        <h2 class="slide-title">{{ memories[0].title }}</h2>
+                        <p class="slide-date">{{ memories[0].memory_date }}</p>
+                        <p class="slide-description">{{ memories[0].description }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="slideshow-controls">
+                <button class="control-btn" id="prevBtn" aria-label="Previous slide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+                
+                <button class="control-btn" id="playPauseBtn" aria-label="Play/Pause slideshow">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" id="playIcon">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" id="pauseIcon" style="display: none;">
+                        <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                    </svg>
+                </button>
+                
+                <button class="control-btn" id="nextBtn" aria-label="Next slide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="slideshow-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="slide-counter">
+                    <span id="currentSlide">1</span> of <span id="totalSlides">{{ memories|length }}</span>
+                </div>
+            </div>
+            
+            <div class="slideshow-settings">
+                <div class="setting-group">
+                    <label for="intervalSelect">Interval:</label>
+                    <select id="intervalSelect">
+                        <option value="2000">2 seconds</option>
+                        <option value="3500" selected>3.5 seconds</option>
+                        <option value="5000">5 seconds</option>
+                        <option value="7000">7 seconds</option>
+                    </select>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="animationToggle">Animations:</label>
+                    <input type="checkbox" id="slideshowAnimationToggle" checked>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hidden data for JavaScript -->
+        <script>
+            window.memoriesData = {{ memories | tojson }};
+        </script>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🎬</div>
+            <h3>No memories for slideshow</h3>
+            <p>Add some memories to start your slideshow journey</p>
+            <a href="{{ url_for('new_memory') }}" class="btn btn-primary">Add Your First Memory</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
